@@ -1,0 +1,25 @@
+# Core for the trespass pipeline (install with pip install -r models/requirements.txt)
+
+# Video + annotation
+opencv-python-headless>=4.8
+numpy
+pandas
+
+# YOLO + tracking (Ultralytics is excellent for this use case)
+ultralytics>=8.3
+
+# Tracking & visualization helpers (very useful)
+supervision>=0.23
+
+# Deep learning
+torch
+torchvision
+
+# Optional but recommended for LLM part
+# ollama          # for local models (ollama pull llama3.1 or qwen2.5)
+# openai          # if you want to use API style (or xAI Grok API later)
+# transformers    # for HF models / VLM
+
+# Utils
+tqdm
+pyyaml
