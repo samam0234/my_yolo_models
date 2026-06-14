@@ -1,0 +1,134 @@
+# ============================================
+# Root .gitignore for trespass project
+# ============================================
+
+# ----------------------------------------
+# Python
+# ----------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments (CRITICAL - these are huge)
+venv/
+env/
+ENV/
+.venv/
+.conda/
+env.bak/
+venv.bak/
+
+# Specifically the misplaced one under models/
+models/venv/
+
+# ----------------------------------------
+# Jupyter / IPython
+# ----------------------------------------
+.ipynb_checkpoints
+profile_default/
+ipython_config.py
+
+# ----------------------------------------
+# IDE / Editor
+# ----------------------------------------
+.idea/
+.vscode/
+*.swp
+*~
+.project
+.pydevproject
+.settings/
+
+# ----------------------------------------
+# OS generated files
+# ----------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ----------------------------------------
+# Logs and temp
+# ----------------------------------------
+*.log
+logs/
+*.tmp
+*.temp
+temp/
+tmp/
+
+# ----------------------------------------
+# ML / YOLO / Training artifacts (project wide)
+# ----------------------------------------
+*.pt
+*.pth
+*.onnx
+*.engine
+*.trt
+*.pkl
+*.joblib
+*.npy
+*.npz
+*.feather
+*.parquet
+runs/
+wandb/
+tensorboard/
+checkpoints/
+yolo_dataset/
+datasets/
+
+# Note: models/data/ has its own .gitignore for generated data artifacts
+# (very large images, videos, tracklets, debug outputs, etc.)
+
+# ----------------------------------------
+# Large video dataset split parts (part1~part5 are enormous, tens of GB)
+# These folders contain split zip archives of video data.
+# ----------------------------------------
+part1/
+part2/
+part3/
+part4/
+part5/
+part*/
+
+# Also ignore the split part files themselves (in case they appear elsewhere)
+*.zip.part*
+*.zip.*[0-9]
+part*/**/*part*
+
+# ----------------------------------------
+# Other common large/unwanted
+# ----------------------------------------
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+*.bak
+*.cache
+*.cache.npy
+
+$null
