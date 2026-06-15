@@ -6,6 +6,7 @@ NIA2019 야외 침입(무단침입) 영상 데이터셋 정리 프로젝트입�
 
 ```
 trespass/
+├── frontend/                        # React 웹 UI (YOLO + LLM 침입자 분석)
 ├── models/                          # 학습 모델, 결과물 등을 위한 폴더
 ├── part1/
 │   ├── merge_parts.py
@@ -152,3 +153,13 @@ python models/labeling/extract_event_metadata.py
 ```
 
 자세한 설치 방법, 가상환경 설정, 문제 해결은 [models/README.md](models/README.md)의 **"실행 방법 (How to Run Scripts)"** 섹션을 참고하세요.
+
+## 웹 UI (frontend/ 폴더)
+
+`frontend/`에는 감시 **이미지·영상**을 업로드해 YOLO 검출 + LLM 침입 분석을 실행하는 React 앱이 있습니다.
+
+- **React 개발 서버** 실행 (`npm run dev`, http://localhost:5173)
+- **API 서버** 연동 (`python -m models.api.server`)
+- 앱 화면 사용법, 분석 설정, 프로덕션 빌드 방법
+
+위 내용은 **[frontend/README.md](frontend/README.md)** 에 정리되어 있습니다. 웹 UI를 실행하거나 사용 방법이 필요하면 해당 문서를 먼저 확인하세요.
