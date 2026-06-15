@@ -61,55 +61,7 @@ try:
 except ImportError:
     YOLO = None  # type: ignore[assignment]
 
-
-
-def _resolve_video_path(xml_path: str, video_filename: str) -> str | None:
-    """XML 경로( CSV에 기록된 상대경로 포함 )를 기준으로 실제 mp4 풀 경로를 찾습니다."""
-    candidates: list[Path] = []
-
-    # 1) CSV에 적힌 xml_path 를 최대한 살려서 해석
-    try:
-        p = Path(xml_path)
-        if not p.is_absolute():
-            p = (Path.cwd() / p).resolve()
-        xml_dir = p.parent
-        candidates.append(xml_dir / video_filename)
-        candidates.append(xml_dir / video_filename.replace("_cam01", "").replace("_cam02", ""))
-    except Exception:
-        pass
-
-    # 2) 프로젝트 루트 기준으로도 시도 (part1, part2 ... 구조 대응)
-    try:
-        root = Path(__file__).resolve().parents[2]
-    except Exception:
-        root = Path.cwd()
-
-    cleaned = video_filename.replace("_cam01", "").replace("_cam02", "")
-    for part in ("part1", "part2", "part3", "part4", "part5"):
-        base = root / part
-        if base.exists():
-            # 재귀적으로 같은 이름의 mp4 찾기 (scene 폴더 안에 있음)
-            for name in (video_filename, cleaned):
-                for hit in base.rglob(name):
-                    candidates.append(hit)
-
-    # 3) 현재 작업 디렉토리 전체에서도 filename으로 마지막 탐색
-    for name in (video_filename, cleaned):
-        for hit in Path.cwd().rglob(name):
-            candidates.append(hit)
-
-    # 중복 제거 + 존재하는 것만
-    seen = set()
-    for c in candidates:
-        try:
-            rp = c.resolve()
-            if rp not in seen and rp.exists():
-                return str(rp)
-            seen.add(rp)
-        except Exception:
-            if c.exists():
-                return str(c)
-    return None
+from models.utils.video import resolve_video_path
 
 
 def _find_best_person_match(
@@ -227,7 +179,7 @@ def generate_weak_labels(
         kx = float(row["keypoint_x"])
         ky = float(row["keypoint_y"])
 
-        video_path = _resolve_video_path(xml_path, video)
+        video_path = resolve_video_path(video, xml_path=xml_path)
         if not video_path or not Path(video_path).is_file():
             print(f"[스킵] 영상 없음: {video}")
             skipped += 1

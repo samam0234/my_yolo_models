@@ -1,1 +1,1 @@
-# Tracking & tracklet extraction module
+# 추적(track) 및 tracklet 추출 모듈

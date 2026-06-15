@@ -132,3 +132,4 @@ part*/**/*part*
 *.cache.npy
 
 $null
+mcps/

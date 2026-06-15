@@ -1,1 +1,1 @@
-# Sequence / RNN modeling module
+# 시퀀스(RNN) 행동 분류 모듈

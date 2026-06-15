@@ -10,7 +10,6 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 from typing import Optional
 
@@ -20,20 +19,7 @@ except ImportError:
     cv2 = None  # type: ignore
 
 from models.parsers.nia2019_xml import NIAAnnotation, load_annotation
-
-
-def _find_video_path(ann: NIAAnnotation) -> Optional[str]:
-    """xml 파일과 같은 위치 또는 알려진 경로에서 실제 .mp4 영상을 찾습니다."""
-    candidates = [
-        os.path.join(ann.scene_dir, ann.video_filename),
-    ]
-    # 상위 폴더까지 한 단계 올라가서도 확인 (구조가 다를 경우 대비)
-    candidates.append(os.path.join(os.path.dirname(ann.scene_dir), ann.video_filename))
-
-    for p in candidates:
-        if os.path.isfile(p):
-            return p
-    return None
+from models.utils.video import resolve_video_path
 
 
 def visualize_keypoint_on_keyframe(
@@ -55,7 +41,11 @@ def visualize_keypoint_on_keyframe(
         raise RuntimeError("OpenCV가 설치되어 있지 않습니다. 다음 명령으로 설치하세요: pip install opencv-python-headless")
 
     ann = load_annotation(xml_path)
-    video_path = _find_video_path(ann)
+    video_path = resolve_video_path(
+        ann.video_filename,
+        xml_path=ann.xml_path,
+        scene_dir=ann.scene_dir,
+    )
 
     if not video_path:
         print(f"[오류] {xml_path} 에 해당하는 영상을 찾을 수 없습니다.")

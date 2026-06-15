@@ -1,1 +1,1 @@
-# YOLO training & inference module
+# YOLO 학습·추론 모듈

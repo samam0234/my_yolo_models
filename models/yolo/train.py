@@ -154,6 +154,30 @@ def train_yolo(
     return results
 
 
+def export_model(
+    weights_path: str,
+    fmt: str = "onnx",
+    imgsz: int = 1280,
+    device: str = "0",
+) -> str:
+    """
+    학습된 YOLO 가중치를 ONNX 등 배포용 포맷으로보냅니다.
+
+    Args:
+        weights_path: .pt 가중치 경로
+        fmt: onnx | torchscript | engine 등 (ultralytics export 형식)
+        imgsz: 추론 입력 크기
+        device:보내기 디바이스
+
+    Returns:
+        보낸 파일 경로
+    """
+    model = YOLO(weights_path)
+    out = model.export(format=fmt, imgsz=imgsz, device=device)
+    print(f"[보내기 완료] {out}")
+    return str(out)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Trespass Weak Supervision YOLO 학습 (정식 버전)"
@@ -175,8 +199,16 @@ def main():
     parser.add_argument("--validate-only", action="store_true",
                         help="학습 없이 validation만 수행")
     parser.add_argument("--patience", type=int, default=15)
+    parser.add_argument("--export", default=None, metavar="FMT",
+                        help="학습 후 가중치보내기 (onnx, torchscript 등)")
+    parser.add_argument("--export-only", default=None,
+                        help="학습 없이 기존 weights만보내기 (예: runs/.../best.pt)")
 
     args = parser.parse_args()
+
+    if args.export_only:
+        export_model(args.export_only, fmt=args.export or "onnx", imgsz=args.imgsz, device=args.device)
+        return
 
     train_yolo(
         data_yaml=args.data,

@@ -1,1 +1,1 @@
-# LLM-based high-level analysis module
+# LLM 기반 침입 고수준 분석 모듈

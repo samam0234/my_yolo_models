@@ -1,0 +1,59 @@
+/* 침입자 식별 React UI — 전역 스타일 */
+
+:root {
+  --bg: #0b0f14;
+  --surface: #141b24;
+  --surface2: #1a2430;
+  --border: #2a3644;
+  --text: #e8edf2;
+  --muted: #8b9aab;
+  --accent: #3b9eff;
+  --accent-dim: #2563a8;
+  --danger: #ff4d5a;
+  --warn: #ffb020;
+  --ok: #2dd4a0;
+  --radius: 12px;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  --font: "Pretendard", "Segoe UI", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59, 158, 255, 0.12), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(45, 212, 160, 0.06), transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+button {
+  font-family: inherit;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+}

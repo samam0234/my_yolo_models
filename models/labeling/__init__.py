@@ -1,1 +1,1 @@
-# Weak labeling and clip sampling module
+# 약지도 라벨링 및 클립 샘플링 모듈

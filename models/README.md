@@ -49,22 +49,30 @@ models/
 └── README.md
 ```
 
-## 단계별 진행 제안 (진행 상황)
+## 단계별 진행 상황
 
 1. **Phase 1 ✅ 완료**: Parser + Event metadata 추출 + 시각화
    - `parsers/nia2019_xml.py`
    - `labeling/extract_event_metadata.py` → `models/data/trespass_events.csv` (235 events)
    - `utils/visualize.py` (keypoint + heuristic box 시각화)
 
-2. **Phase 2 🚧 진행 중**: Weak labeling
-   - **`labeling/weak_label_generator.py`** 구현 완료
-   - Pretrained YOLO(person) + XML single keypoint로 자동 라벨 생성
-   - YOLO 포맷 `yolo_dataset/` + `data.yaml` 생성
+2. **Phase 2 ✅ 완료**: Weak labeling + 클립 샘플링
+   - `labeling/weak_label_generator.py` — Pretrained YOLO + XML keypoint로 YOLO 라벨 자동 생성
+   - `labeling/clip_sampler.py` — 이벤트 시간 창 기반 프레임 샘플링
+   - `utils/video.py` — 영상 경로 탐색·프레임 추출 공통 모듈
 
-3. **Phase 3 준비**: YOLO fine-tuning
-   - `yolo/train.py` 기본 스켈레톤 추가
+3. **Phase 3 ✅ 완료**: YOLO 학습·추론
+   - `yolo/train.py` — fine-tuning, resume, validate-only, ONNX보내기
+   - `yolo/inference.py` — 이미지/영상 사람 검출 (프론트엔드용)
 
-4. **Phase 4 / 5**: Tracking + Sequence + LLM (아직 미구현)
+4. **Phase 4 ✅ 완료**: Tracking
+   - `tracking/tracklet_extractor.py` — YOLO + ByteTrack tracklet 추출
+
+5. **Phase 5 ✅ 완료**: Sequence + LLM + API
+   - `sequence/rnn_model.py`, `sequence/train_rnn.py` — tracklet 시퀀스 분류 (보조)
+   - `llm_analysis/prompt_builder.py`, `llm_analysis/analyzer.py` — LLM 침입자 분석
+   - `pipeline.py` — YOLO + LLM 통합 파이프라인
+   - `api/server.py` — FastAPI 서버 (frontend/ 웹 페이지 연동용)
 
 ## 시작하기 전에 필요한 것
 
@@ -80,7 +88,7 @@ models/
 
 1. **가상환경 + 의존성 설치** (최초 1회, 가장 중요)
    ```powershell
-   cd D:\trespass
+   cd models
 
    # 추천: 프로젝트 루트에 .venv 생성
    python -m venv .venv
@@ -117,7 +125,12 @@ models/
    python -m models.labeling.weak_label_generator --limit 200 --device 0
    ```
 
-5. 이후: YOLO 학습 (`models/yolo/train.py`) 등
+5. **Phase 3**: YOLO 학습 (`models/yolo/train.py`)
+6. **프론트엔드 연동**: API 서버 실행 후 `frontend/` 웹 페이지에서 호출
+   ```powershell
+   pip install -r models/requirements.txt
+   python -m models.api.server --port 8000
+   ```
 
 **중요 원칙**
 - `models/` 안의 모든 스크립트는 **프로젝트 루트(`trespass/`)에서 실행**해야 합니다.
@@ -293,11 +306,95 @@ python -m models.yolo.train --data ... --validate-only
 
 ---
 
-이제부터 코드를 함께 만들어 나가자.
+## 프론트엔드 (React + Vite)
 
-다음으로 무엇을 먼저 만들까?
-- XML 파서 + 간단 시각화?
-- Weak label generator (pretrained detector 연동)?
-- 아니면 전체 파이프라인의 skeleton 먼저 설계?
+`frontend/` 는 **React** 기반 단일 페이지 UI입니다. Python FastAPI 백엔드와 분리되어 있습니다.
 
-원하는 순서나 세부 요구사항 (예: YOLOv8 vs v11, Pose부터 할지 Detection부터, LLM은 어떤 모델) 알려줘.
+### 개발 모드 (권장)
+
+터미널 1 — API 서버:
+```powershell
+cd D:\My_free_vsCode\my_yolo_models
+.\venv\Scripts\Activate.ps1
+python -m models.api.server --port 8000 --device cpu
+```
+
+터미널 2 — React 개발 서버 (Vite proxy → 8000):
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+브라우저: **http://localhost:5173**
+
+### 프로덕션 (빌드 후 API에서 제공)
+
+```powershell
+cd frontend
+npm run build
+cd ..
+python -m models.api.server --port 8000 --device cpu
+```
+
+브라우저: **http://127.0.0.1:8000/**
+
+### 주요 엔드포인트
+
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| GET | `/health` | 서버 상태 확인 |
+| POST | `/analyze` | 이미지/영상 업로드 → YOLO 검출 + LLM 침입 분석 (**메인**) |
+| POST | `/detect/image` | YOLO 검출만 (이미지) |
+| POST | `/detect/video` | YOLO 검출만 (영상) |
+
+### `/analyze` 요청 파라미터 (multipart/form-data)
+
+- `file` — 이미지 또는 영상 파일 (필수)
+- `prompt` — 사용자 추가 프롬프트 (예: "울타리 넘는 사람 찾아줘")
+- `llm_backend` — `auto` | `ollama` | `openai` | `mock` (기본: auto)
+- `llm_model` — Ollama 모델명 (기본: `llama3.1`)
+- `model` — YOLO 가중치 경로 (기본: `yolov8n.pt`, 학습 후 `best.pt` 지정 가능)
+- `conf`, `num_frames` — 검출 임계값, 영상 샘플 프레임 수
+
+### LLM 설정 (Ollama 로컬)
+
+```powershell
+# Ollama 설치 후
+ollama pull llama3.1
+ollama serve
+```
+
+Ollama가 없으면 `mock` 백엔드로 YOLO 검출 수 기반 규칙 분석이 동작합니다.
+
+### CLI로 파이프라인 직접 실행
+
+```powershell
+# 이미지 1장 분석
+python -m models.pipeline uploads/test.jpg --prompt "침입자 있는지 확인해줘"
+
+# YOLO 추론만
+python -m models.yolo.inference part1/146-5/146-5_cam01_trespass03_place01_day_spring.mp4 --frames 5
+
+# tracklet 추출
+python -m models.tracking.tracklet_extractor part1/146-5/146-5_cam01_trespass03_place01_day_spring.mp4
+
+# 클립 샘플링 매니페스트 생성
+python -m models.labeling.clip_sampler --limit 20
+```
+
+### 응답 예시 (`/analyze`)
+
+```json
+{
+  "source_type": "video",
+  "detection": { "detection_count": 3, "frame_results": [...] },
+  "llm_analysis": {
+    "is_trespasser": true,
+    "confidence": 0.82,
+    "summary": "여러 프레임에서 울타리 근처 사람이 검출됨",
+    "risk_level": "high",
+    "recommended_action": "현장 확인 및 기록 보존"
+  }
+}
+```
